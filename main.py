@@ -32,11 +32,21 @@ THANK_YOU = (
 MAX_CHARS = 1000
 
 
-def main() -> None:
-    if not 1 <= len(THANK_YOU) <= MAX_CHARS:
-        raise ValueError(f"text must be 1-{MAX_CHARS} characters, got {len(THANK_YOU)}")
-    if not THANK_YOU.strip():
+def _validate(text: str) -> None:
+    """Guard the gate rules before anything is written: length, non-blank,
+    and no control characters other than newlines (the judge reads the
+    text as submitted, so a stray control byte would corrupt the display)."""
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"text must be 1-{MAX_CHARS} characters, got {len(text)}")
+    if not text.strip():
         raise ValueError("text must not be only whitespace")
+    bad = sorted({repr(c) for c in text if ord(c) < 32 and c != "\n"})
+    if bad:
+        raise ValueError(f"text contains control characters: {', '.join(bad)}")
+
+
+def main() -> None:
+    _validate(THANK_YOU)
 
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if output_dir:
